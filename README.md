@@ -25,14 +25,16 @@ We constructed the first independent, zero-`sorry` Lean 4.31.0 (`mathlib v4.31.0
 
 Total machine-checked declarations audited: **22** (`0` `sorry`, `autoImplicit = false`, `relaxedAutoImplicit = false`, `-DwarningAsError=true`).
 
-## Specification Nuances Found & Formalization Refinements
+## Open Problems Encountered During Verification & Our Solutions
 
-During mechanization, two classic subtleties in BLISS's design and implementation boundary were surfaced and formally pinned down:
+During Lean 4 mechanization of BLISS, two subtle specification and boundary problems surfaced and were formally resolved:
 
-1. **Dual-modulus non-triviality condition in Theorem 3.2 (`BLISSForkingSIS.lean`)**: In standard unimodal Fiat–Shamir lattice signatures, `A(z_1 - z_2) = (c_1 - c_2) t (mod q)` is inhomogeneous until `t` is folded into the SIS matrix. In BLISS, `A S ≡ q (mod 2q)` eliminates `c_1 - c_2` upon reducing `mod q`, which creates a subtle risk: could `Δz = 0` trivially satisfy the `mod q` relation even when `c_1 ≠ c_2`?
-   - **Our refinement**: We mechanize both halves simultaneously: `mod_2q_to_mod_q_annihilates_challenge` proves homogeneous `q`-divisibility of `L_1 - L_2`, while `mod_2q_prevents_trivial_zero_collision` proves that `L_1 = L_2` together with binary challenge difference `|c_1 - c_2| ≤ 1` (`c_1 ≠ c_2`) forces `q · (±1) = 2 q k`, a contradiction for all `q > 0`.
-2. **Half-open rounding residual & Bernoulli table quantization (`DroppedBitsCompression.lean`, `BimodalCoshRejection.lean`)**: Naive C implementations of BLISS historically suffered side-channel and precision pitfalls in transcendental/Bernoulli table lookups and signed rounding boundaries.
-   - **Our refinement**: We prove exact half-open remainder bounds `[-half, half)` (`remDrop_half_open_bounds`), derive the strict `< 3 · half` `z_2^†` distortion bound (`z2_dagger_norm_bound`) directly from asymmetric Euclidean division without heuristic approximations, and formalize the `(1 + eps)` lookup inflation margin (`bernoulli_table_quantization_margin`).
+1. **Trivial Zero-Collision Risk After `mod 2q → mod q` Challenge Annihilation ([`BLISSForkingSIS.lean`](VerifiedBliss/BLISSForkingSIS.lean))**:
+   - **Open Problem During Verification**: Unlike unimodal Fiat–Shamir lattice signatures, BLISS uses `A S ≡ q (mod 2q)` so that reducing two forking transcripts modulo `q` annihilates the challenge difference `(c_1 - c_2) q`. In formalizing Theorem 3.2, a critical gap appears: once `(c_1 - c_2)` vanishes modulo `q`, why cannot `L_1 - L_2 = 0` hold trivially even when `c_1 ≠ c_2`, yielding the useless zero vector instead of a nontrivial SIS solution?
+   - **Our Solution**: Alongside homogeneous `q`-divisibility (`mod_2q_to_mod_q_annihilates_challenge`), we prove `mod_2q_prevents_trivial_zero_collision` and `bliss_extracted_sis_bound`: if `L_1 = L_2` while distinct binary challenges satisfy `|c_1 - c_2| ≤ 1` (`c_1 ≠ c_2`), the `mod 2q` verification congruence forces `q · (±1) = 2 q k`, a contradiction for every `q > 0`.
+2. **Half-Open `dropBits` Carry Asymmetry & Bernoulli Quantization Margin ([`DroppedBitsCompression.lean`](VerifiedBliss/DroppedBitsCompression.lean), [`BimodalCoshRejection.lean`](VerifiedBliss/BimodalCoshRejection.lean))**:
+   - **Open Problem During Verification**: Naive C implementations of BLISS suffered precision and carry-boundary discrepancies when treating `2^d` dropped-bit remainders as symmetric closed intervals or using tight transcendental lookup tables.
+   - **Our Solution**: We prove exact half-open remainder bounds `[-2^(d-1), 2^(d-1))` (`remDrop_half_open_bounds`), derive the strict carry-hint norm bound (`z2_dagger_norm_bound`), and formalize the quantization safety margin (`bernoulli_table_quantization_margin`).
 
 ## Scope
 
