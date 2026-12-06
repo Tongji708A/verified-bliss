@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, please cite both the original protocol paper and this repository."
+title: "Verified BLISS in Lean 4"
+authors:
+  - family-names: Xu
+    given-names: Hao
+    affiliation: "College of Electronic and Information Engineering, Tongji University"
+license: MIT
+url: "https://github.com/Tongji708A/verified-bliss"
+repository-code: "https://github.com/Tongji708A/verified-bliss"
+date-released: "2026-12-06"
