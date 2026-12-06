@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this Lean 4 formalization, please cite both the original protocol paper and this repository."
+message: "If you use this reference Lean 4 formalization, please cite both the original protocol paper (all rights in the underlying cryptographic scheme belong solely to the original authors) and this repository."
 title: "Verified BLISS in Lean 4"
 authors:
   - family-names: Xu
